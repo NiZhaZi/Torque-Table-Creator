@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build electric motor torque tables for BeamNG.drive. Inspect torque and power curves, then copy JBeam rows or export CSV and JSON.">
+  <title>Torque Table Creator · BeamNG.drive</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" width="0" height="0" aria-hidden="true"><defs>
+    <symbol id="i-parameters" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm-4 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .8 6.4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M21.5 12a9.5 9.5 0 1 1-19 0a9.5 9.5 0 1 1 19 0ZM9.1 9.4C9.4 6 15 6 15 9.4c0 2.4-3 2.3-3 4.3M12 17v.1"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM16 12a4 9.5 0 1 1-8 0 4 9.5 0 1 1 8 0ZM3 12h18"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0ZM12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1m10.6 10.6 2.1 2.1m0-14.8-2.1 2.1M6.7 17.3l-2.1 2.1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M20.9 14.5A9.2 9.2 0 0 1 9.5 3.1a9.2 9.2 0 1 0 11.4 11.4Z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M5 5l14 14m0-14L5 19"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M3 3v17.5h18M6.5 15c2-9 6.5-11.5 8.5-7.5S18 14 21 14"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M5 3.5h14A1.5 1.5 0 0 1 20.5 5v14a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5ZM4 9h16M4 15h16M10 9v11"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M9 8.5h10a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 20V10A1.5 1.5 0 0 1 9 8.5ZM4.5 15H4A1.5 1.5 0 0 1 2.5 13.5v-10A1.5 1.5 0 0 1 4 2h10a1.5 1.5 0 0 1 1.5 1.5V5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M5 3.5h11.5l4 4V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5ZM8 3.5V9h8V3.5M7.5 20.5V14h9v6.5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M7 6.5 2 12l5 5.5m10-11 5 5.5-5 5.5M14.4 4 9.6 20"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 11v5m0-9v.15"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M14 6 8 12l6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M10 6l6 6-6 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path vector-effect="non-scaling-stroke" d="M6 10h12a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 18 21H6a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 6 10ZM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+  </defs></svg>
+
+  <header class="mast">
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="40" height="32" viewBox="0 0 40 32" fill="currentColor" aria-hidden="true">
+          <path d="M1 27 9.3 8c.8-1.9 2.4-3 4.5-3h24.9l-2.4 5.6H14.6L7.5 27zm10.4 0 6.1-13.6h17.6l-2.4 5.4H21.6L17.9 27zm10.3 0 2.6-5.8h7.4L29 27z"/>
+        </svg>
+        <h1>Torque Table Creator</h1>
+        <span class="product">BeamNG.drive</span>
+      </div>
+      <nav class="tools" data-label="tools">
+        <button type="button" class="ghost" id="manual" data-label="manual"><svg class="icon i-help" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg><span data-t="manual"></span></button>
+        <div class="lang">
+          <svg class="icon i-globe" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg><span id="langName"></span><svg class="icon i-down" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg>
+          <select id="lang" data-label="language">
+            <option value="auto" data-t="automatic"></option>
+            <option value="zh-CN" lang="zh-CN">简体中文</option>
+            <option value="en" lang="en">English</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="es" lang="es">Español</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="ja" lang="ja">日本語</option>
+          </select>
+        </div>
+        <span class="separator" aria-hidden="true"></span>
+        <button type="button" id="theme" class="icon-only"><svg class="icon i-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="pair">
+      <section class="panel parameters" aria-labelledby="formTitle">
+        <div class="panel-title">
+          <h2 id="formTitle"><svg class="icon i-parameters" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-parameters"/></svg><span data-t="inputs"></span></h2>
+          <button type="reset" form="motorForm" id="reset" class="ghost"><svg class="icon i-reset" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset"></span></button>
+        </div>
+        <form id="motorForm" novalidate>
+          <div class="fields">
+            <label class="field" for="torque">
+              <span data-t="torque"></span>
+              <span class="entry"><input id="torque" name="torque" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="—" value="" aria-describedby="errors"><span class="unit">N·m</span></span>
+            </label>
+            <label class="field" for="power">
+              <span data-t="power"></span>
+              <span class="entry"><input id="power" name="power" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="—" value="" aria-describedby="errors"><span class="unit">kW</span></span>
+            </label>
+            <label class="field" for="limit">
+              <span data-t="limit"></span>
+              <span class="entry"><input id="limit" name="limit" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="—" value="" aria-describedby="errors"><span class="unit">rpm</span></span>
+            </label>
+            <label class="field" for="step">
+              <span data-t="step"></span>
+              <span class="entry"><input id="step" name="step" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="—" value="500" aria-describedby="errors"><span class="unit">rpm</span></span>
+            </label>
+          </div>
+          <div class="loss">
+            <div class="label-line">
+              <label for="loss"><span data-t="loss"></span></label>
+              <button type="button" data-label="lossHelp" id="whyLoss" class="info"><svg class="icon i-info" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg></button>
+            </div>
+            <div class="loss-controls">
+              <input type="range" min="0" max="99.9" step="0.1" value="0" id="lossRange" data-label="loss">
+              <span class="entry percent"><input id="loss" type="text" name="loss" inputmode="decimal" value="0" autocomplete="off" spellcheck="false" aria-describedby="errors"><span class="unit">%</span></span>
+            </div>
+          </div>
+          <p id="errors" class="warning" role="alert" hidden></p>
+          <div class="form-actions">
+            <label class="check">
+              <input id="includeBase" type="checkbox" checked>
+              <span class="check-box"><svg class="icon i-check" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span data-t="addBase"></span>
+            </label>
+            <button type="submit" class="primary" id="generate"><svg class="icon i-table" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-table"/></svg><span data-t="generate"></span></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel curves" id="curves" aria-labelledby="curveTitle">
+        <div class="panel-title">
+          <h2 id="curveTitle"><svg class="icon i-chart" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg><span data-t="curve"></span></h2>
+          <div class="legend">
+            <button type="button" id="lineT" aria-pressed="true"><i></i><span data-t="t"></span></button>
+            <button type="button" id="lineP" aria-pressed="true"><i></i><span data-t="p"></span></button>
+            <button class="icon-only" type="button" id="zoom" data-label="expand" aria-pressed="false"><svg class="icon i-expand" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-expand"/></svg><svg class="icon i-shrink" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shrink"/></svg></button>
+          </div>
+        </div>
+        <div class="plot-frame" id="frame">
+          <svg id="plot" role="img"></svg>
+          <div id="probe" role="slider" aria-orientation="horizontal" tabindex="0" data-label="probe" hidden></div>
+          <div id="tip" class="tooltip" hidden></div>
+        </div>
+        <div class="metrics" aria-live="polite">
+          <div><span class="metric-label" data-t="base"></span><div><b id="baseVal">—</b> <span>rpm</span></div></div>
+          <div><span class="metric-label" data-t="horse"></span><div><b id="hpVal">—</b> <span>hp</span></div></div>
+          <div><span class="metric-label" data-t="endTorque"></span><div><b id="torqueVal">—</b> <span>N·m</span></div></div>
+        </div>
+      </section>
+    </div>
+
+    <p class="notice" id="advice" role="status" hidden></p>
+
+    <section class="panel output" id="output" aria-labelledby="dataTab">
+      <div class="output-bar">
+        <div class="tabs" role="group" data-label="view">
+          <button type="button" aria-pressed="true" id="dataTab"><svg class="icon i-table" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-table"/></svg><span data-t="table"></span><small id="count" hidden></small></button>
+          <button type="button" aria-pressed="false" id="codeTab"><svg class="icon i-code" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg>JBeam</button>
+        </div>
+        <div class="export-tools">
+          <button type="button" class="ghost" id="copy" disabled><svg class="icon i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg><span id="copyLabel"></span></button>
+          <div class="dropdown">
+            <button type="button" class="secondary" id="export" aria-controls="formats" aria-expanded="false" disabled><svg class="icon i-save" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-save"/></svg><span data-t="export"></span><svg class="icon i-down" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg></button>
+            <div id="formats" class="menu" hidden>
+              <button type="button" data-format="csv">CSV <small>rpm, torque</small></button>
+              <button type="button" data-format="json">JSON <small>N_rpm, hp, table</small></button>
+              <button type="button" data-format="jbeam">JBeam <small>torque</small></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="empty" id="empty">
+        <div id="motor" aria-hidden="true"></div>
+        <div class="empty-copy"><h3 id="noRows" data-t="empty"></h3><p id="noRowsText" data-t="start"></p></div>
+      </div>
+      <div id="results" hidden>
+        <div id="tableWrap">
+          <table>
+            <thead><tr>
+              <th scope="col">#</th>
+              <th scope="col"><span data-t="rpm"></span> <small>rpm</small></th>
+              <th scope="col"><span data-t="t"></span> <small>N·m</small></th>
+              <th scope="col"><span data-t="p"></span> <small>kW</small></th>
+              <th scope="col"><span data-t="phase"></span></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <pre id="jbeam" tabindex="0" hidden></pre>
+        <div class="pagination" id="pager">
+          <span id="range"></span>
+          <div>
+            <button type="button" id="prev" class="icon-only" data-label="prev"><svg class="icon i-left" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-left"/></svg></button>
+            <label class="page-input"><input id="page" type="text" inputmode="numeric" value="1" data-label="page"><span id="pages"></span></label>
+            <button type="button" id="next" class="icon-only" data-label="next"><svg class="icon i-right" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- <footer><span><svg class="icon i-lock" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="privacy"></span></span><span class="footnote">BeamNG.drive <span>·</span> JBeam</span></footer> -->
+  </main>
+
+  <dialog id="guide" aria-labelledby="helpTitle">
+    <div class="panel-title"><h2 id="helpTitle" data-t="manual"></h2><button class="icon-only" data-label="close" type="button" data-close><svg class="icon i-close" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="guide-body">
+      <h3 data-t="math"></h3>
+      <p data-t="mathText"></p>
+      <div class="formula">nᵦ = 30 000 Pₘₐₓ / (π Tₘₐₓ)<br>T(0) = Tₘₐₓ<br>T(n) = min(Tₘₐₓ, 30 000 Pₘₐₓ / (π n)), n &gt; 0</div>
+      <h3 data-t="loss" id="lossTitle"></h3>
+      <p data-t="lossText"></p>
+      <h3 data-t="sampling"></h3><p data-t="sampleText"></p>
+      <h3 data-t="export"></h3><p data-t="exportText"></p>
+    </div>
+  </dialog>
+  <dialog id="copyBox" aria-labelledby="copyTitle">
+    <div class="panel-title"><h2 id="copyTitle" data-t="manualCopy"></h2><button class="icon-only" data-label="close" type="button" data-close><svg class="icon i-close" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <textarea id="clipboard" aria-labelledby="copyTitle" spellcheck="false" readonly></textarea>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>请启用 JavaScript。 Enable JavaScript to calculate the table.</noscript>
+</body>
+</html>
